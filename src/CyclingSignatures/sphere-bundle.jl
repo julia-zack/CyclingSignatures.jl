@@ -31,6 +31,15 @@ function sphereBundleDistanceMatrix(SB_pts)
     return dm
 end
 
+function simplifiedSphereBundleDistanceMatrix(SB_pts)
+    d = div(size(SB_pts,1),2)
+    SB_X = SB_pts[1:d,:]
+    SB_VF= SB_pts[d+1:end,:]
+    println(size(SB_X))
+    @time dm = pairwise(chebyshev, SB_X)
+    return dm
+end
+
 struct SBDistance <: Metric
     dim::Int
     c::Float64

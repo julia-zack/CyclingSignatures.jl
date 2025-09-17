@@ -86,6 +86,18 @@ function Base.show(io::IO, bs::BoxSpace)
     print(io, "with β1 = $(betti_1(bs.h1))")
 end
 
+# function SimplifiedBoxSpace(SB_pts, boxsize, sphereBundleRadius; kwargs...)
+#     SB_pts = unique(SB_pts, dims=2)
+#     dm_pts = simplifiedSphereBundleDistanceMatrix(SB_pts)
+#     cplx, h1_gen, h1 = boxSpaceH1Info(dm_pts)
+
+#     X,VF,SB_ind = sphereBundleToComponents(SB_pts)
+
+#     inc_helper = SBInclusionHelper(cplx, SB_pts, h1_gen, boxsize, sphereBundleRadius; kwargs...)
+
+#     return SBBoxSpace(X,VF,SB_ind,boxsize, sphereBundleRadius,h1, inc_helper)
+# end
+
 struct SBBoxSpace{S<:AbstractVector{Int},T<:Real} <: AbstractBoxSpace
     X::Matrix{Int}          # quantization in space
     VF::Matrix{Int}         # quantization in bundle
@@ -112,6 +124,10 @@ function Base.show(io::IO, bs::SBBoxSpace)
     print(io, "SBBoxSpace: ")
     print(io, "$(size(bs.SB_ind,2)) boxes of size ($(bs.boxsize),1/$(bs.sphereBundleRadius)) ")
     print(io, "with β1 = $(betti_1(bs.h1))")
+end
+
+function getPlotSimplifiedPoints(bs::BoxSpace)
+    return bs.X
 end
 
 function getPlotPoints(bs::SBBoxSpace,offset=.1)
@@ -167,6 +183,25 @@ function trajectoryToTrajectorySpace(Y, boxsize; t_vec=nothing, metric=euclidean
     X = quantize(Y,boxsize)
     boxSpace = BoxSpace(X, boxsize; kwargs...)
 
+    return TrajectorySpace(rt, boxSpace, metric)
+end
+
+function trajectoryToTrajectorySpaceSimplifiedSB(Y,Z, boxsize, sb_radius; t_vec=nothing, metric=euclidean, kwargs...)
+    for c in eachcol(Z)
+        if !isapprox(norm(c),1)
+            error("Sphere Bundle component is not an unit vectors.")
+        end
+    end
+    rt = nothing
+    ts = [Y;Z]
+    if isnothing(t_vec)
+        rt = ResampledTrajectory(ts)
+    else
+        rt = ResampledTrajectory(ts, t_vec)
+    end
+
+    SB_pts = unique([quantize(Y, boxsize);quantizeSB(Z,sb_radius)],dims=2)
+    boxSpace = SimplifiedBoxSpace(SB_pts, boxsize, sb_radius; kwargs...)
     return TrajectorySpace(rt, boxSpace, metric)
 end
 

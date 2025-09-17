@@ -1,4 +1,4 @@
-include("../../src/CyclingSignatures-include-file.jl")
+include("../../cycling-sigs/CyclingSignatures.jl/src/CyclingSignatures-include-file.jl")
 
 using DynamicalSystems
 using JLD2
