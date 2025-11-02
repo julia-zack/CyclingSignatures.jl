@@ -1,4 +1,4 @@
-include("../../src/CyclingSignatures-include-file.jl")
+include("../../cycling-sigs/CyclingSignatures.jl/src/CyclingSignatures-include-file.jl")
 
 using JLD2
 
@@ -11,6 +11,7 @@ Y_dw = data_doublewell[:,1:end-1]
 Z_dw = mapslices(normalize, data_doublewell[:,2:end]-data_doublewell[:,1:end-1], dims=1)
 
 ts_dw = trajectoryToTrajectorySpaceSB(Y_dw,Z_dw, boxsize_dw, sb_radius_dw, filter_missing=true,shortest_path_fix=true)
+saveTrajectorySpace("double-well", ts_dw)
 
 n = 1000
 dwExperimentParams = map(i->SubsegmentSampleParameter(i,n), 10:10:1000)
